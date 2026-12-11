@@ -1,0 +1,14 @@
+@page "/cart"
+@inject StoreService Store
+@inject CartState Cart
+@inject NavigationManager Nav
+<PageTitle>Корзина — ComfortHome</PageTitle>
+<h1>Ваша корзина</h1>
+@if(Cart.Count==0){<div class="empty"><p>Корзина пуста.</p><a class="button" href="/">Выбрать мебель</a></div>}else{
+<div class="cartlayout"><section>@foreach(var p in products.Where(p=>Cart.Items.ContainsKey(p.Id))){<div class="cartrow"><img src="@p.Image" alt="@p.Name"/><div><h3>@p.Name</h3><p>@p.Price.ToString("N0") ₽ / шт.</p><div class="quantity"><button disabled="@busy" @onclick="()=>Cart.Set(p.Id,Cart.Items[p.Id]-1)">−</button><span>@Cart.Items[p.Id]</span><button disabled="@busy" @onclick="()=>Cart.Set(p.Id,Cart.Items[p.Id]+1)">+</button><button disabled="@busy" @onclick="()=>Cart.Set(p.Id,0)">Удалить</button></div></div><strong>@((p.Price*Cart.Items[p.Id]).ToString("N0")) ₽</strong></div>}</section><section class="summary"><h2>Оформление</h2><p>Итого: <strong>@Total.ToString("N0") ₽</strong></p><EditForm Model="form" OnSubmit="Buy"><label>Имя<InputText @bind-Value="form.Name"/></label><label>Электронная почта<InputText type="email" @bind-Value="form.Email"/></label><label>Адрес доставки<InputTextArea @bind-Value="form.Address"/></label><button disabled="@busy" type="submit">@(busy?"Оформляем…":"Оформить заказ")</button></EditForm>@if(error!=""){<p class="error" role="alert">@error</p>}</section></div>}
+@code{
+    List<Product> products=[]; CheckoutForm form=new(); bool busy; string error="";
+    decimal Total=>products.Where(p=>Cart.Items.ContainsKey(p.Id)).Sum(p=>p.Price*Cart.Items[p.Id]);
+    protected override async Task OnInitializedAsync()=>products=await Store.CatalogAsync();
+    async Task Buy(){if(busy)return;busy=true;error="";try{var reference=await Store.PurchaseAsync(form,new Dictionary<int,int>(Cart.Items));Cart.References.Add(reference);Cart.Items.Clear();Nav.NavigateTo($"/orders/{reference}");}catch(InvalidOperationException e){error=e.Message;}finally{busy=false;}}
+}

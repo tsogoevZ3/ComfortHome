@@ -1,0 +1,18 @@
+@page "/"
+@inject StoreService Store
+@inject CartState Cart
+<PageTitle>ComfortHome — каталог</PageTitle>
+<section class="hero"><div><p class="eyebrow">ДОМ, В КОТОРОМ ХОЧЕТСЯ ЖИТЬ</p><h1>Мебель для<br/>вашей истории.</h1><p>Тёплые оттенки, природные материалы и продуманная функциональность.</p><a class="button" href="#catalog">Смотреть коллекцию</a></div><img src="images/sofa.svg" alt="Иллюстрация уютной гостиной"/></section>
+<div id="catalog" class="section-head"><div><p class="eyebrow">КОЛЛЕКЦИЯ 2026</p><h2>Найдите своё</h2></div><span>@Filtered.Count() товаров</span></div>
+<div class="filters"><button class="@(category==""?"selected":"")" @onclick="ClearCategory">Все</button>@foreach(var c in Products.Select(p=>p.Category.Name).Distinct()){<button class="@(category==c?"selected":"")" @onclick="()=>category=c">@c</button>}<input placeholder="Поиск мебели" aria-label="Поиск" @bind="search" @bind:event="oninput"/><select aria-label="Сортировка" @bind="sort"><option value="">По умолчанию</option><option value="low">Сначала дешевле</option><option value="high">Сначала дороже</option></select></div>
+@if(loading){<p>Загрузка каталога…</p>}else if(Products.Count==0){<p>Каталог пока пуст.</p>}
+<div class="products">@foreach(var p in Filtered){<article><button class="picture" @onclick="()=>details=p"><img src="@p.Image" alt="@p.Name"/></button><div class="info"><small>@p.Category.Name · @(p.Stock>0?$"В наличии: {p.Stock}":"Нет в наличии")</small><h3><button class="link" @onclick="()=>details=p">@p.Name</button></h3><p>@p.Description</p><div class="price"><strong>@p.Price.ToString("N0") ₽</strong><button disabled="@(p.Stock<=0)" @onclick="()=>Add(p)">В корзину</button></div></div></article>}</div>
+@if(!string.IsNullOrEmpty(message)){<div role="status" class="notice">@message <a href="/cart">Корзина (@Cart.Count)</a></div>}
+@if(details is Product d){<div class="overlay" @onclick="()=>details=null"><section role="dialog" aria-modal="true" aria-label="Характеристики товара" class="modal" @onclick:stopPropagation="true"><button class="close" @onclick="()=>details=null" aria-label="Закрыть">×</button><img src="@d.Image" alt="@d.Name"/><h2>@d.Name</h2><p>@d.Description</p><p>Материал: @d.Spec.Material<br/>Размер: @d.Spec.Size<br/>Цвет: @d.Spec.Color</p><strong>@d.Price.ToString("N0") ₽</strong><button disabled="@(d.Stock<=0)" @onclick="()=>Add(d)">В корзину</button></section></div>}
+@code {
+    List<Product> Products=[]; bool loading=true; string category="",search="",sort="",message=""; Product? details;
+    IEnumerable<Product> Filtered { get { var list=Products.Where(p=>(category==""||p.Category.Name==category)&&p.Name.Contains(search,StringComparison.OrdinalIgnoreCase)); return sort=="low"?list.OrderBy(p=>p.Price):sort=="high"?list.OrderByDescending(p=>p.Price):list; } }
+    protected override async Task OnInitializedAsync(){Products=await Store.CatalogAsync();loading=false;}
+    void ClearCategory()=>category="";
+    void Add(Product p){if(Cart.Items.GetValueOrDefault(p.Id)>=p.Stock){message="Достигнут доступный остаток.";return;}Cart.Add(p.Id);message=$"{p.Name} — добавлено"; details=null;}
+}

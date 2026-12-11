@@ -1,0 +1,19 @@
+@page "/orders"
+@page "/orders/{Reference:guid}"
+@inject StoreService Store
+@inject CartState Cart
+@inject NavigationManager Nav
+<PageTitle>Заказы — ComfortHome</PageTitle>
+<h1>Ваши заказы</h1>
+<p>Номер заказа — уникальный код. Сохраните его для повторного просмотра.</p>
+<div class="filters"><input aria-label="Код заказа" placeholder="Код заказа" @bind="code"/><button @onclick="Find">Найти заказ</button></div>
+@if(message!=""){<p role="alert">@message</p>}
+@if(order is not null){<section class="summary"><h2>Заказ принят</h2><p>Код: @order.Reference</p><p>Дата: @order.CreatedAt.ToString("dd.MM.yyyy HH:mm") UTC</p>@foreach(var line in order.Lines){<p>@line.Product.Name — @line.Quantity шт. × @line.UnitPrice.ToString("N0") ₽</p>}<h3>Всего: @order.Total.ToString("N0") ₽</h3></section>}
+<h2>Заказы текущего сеанса</h2>
+@foreach(var r in Cart.References){<p><a href="/orders/@r">@r</a></p>}
+@if(Cart.References.Count==0){<p>Нет заказов в текущем сеансе.</p>}
+@code{
+    [Parameter] public Guid? Reference{get;set;} Order? order; string code="",message="";
+    protected override async Task OnParametersSetAsync(){order=null;message="";if(Reference is Guid r){code=r.ToString();order=await Store.FindOrderAsync(r);if(order is null)message="Заказ не найден.";}}
+    void Find(){if(Guid.TryParse(code,out var r))Nav.NavigateTo($"/orders/{r}");else message="Введите корректный код заказа.";}
+}
