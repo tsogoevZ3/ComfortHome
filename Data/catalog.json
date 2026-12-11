@@ -1,0 +1,90 @@
+[
+  {
+    "Name": "Диван Мира",
+    "Category": "Гостиная",
+    "Price": 54990,
+    "Stock": 8,
+    "Description": "Мягкий трёхместный диван с глубоким сиденьем.",
+    "Material": "Букле",
+    "Size": "220 × 95 × 82 см",
+    "Color": "Песочный",
+    "Image": "images/sofa.svg"
+  },
+  {
+    "Name": "Кресло Лён",
+    "Category": "Гостиная",
+    "Price": 24990,
+    "Stock": 6,
+    "Description": "Компактное кресло для чтения и отдыха.",
+    "Material": "Ткань, дуб",
+    "Size": "78 × 82 × 84 см",
+    "Color": "Оливковый",
+    "Image": "images/chair.svg"
+  },
+  {
+    "Name": "Кровать Норд",
+    "Category": "Спальня",
+    "Price": 62990,
+    "Stock": 5,
+    "Description": "Двуспальная кровать с мягким изголовьем.",
+    "Material": "Дуб, ткань",
+    "Size": "160 × 200 см",
+    "Color": "Бежевый",
+    "Image": "images/bed.svg"
+  },
+  {
+    "Name": "Тумба Ривер",
+    "Category": "Спальня",
+    "Price": 12990,
+    "Stock": 12,
+    "Description": "Прикроватная тумба с двумя ящиками.",
+    "Material": "Шпон дуба",
+    "Size": "48 × 42 × 55 см",
+    "Color": "Дуб",
+    "Image": "images/cabinet.svg"
+  },
+  {
+    "Name": "Стол Соло",
+    "Category": "Столовая",
+    "Price": 32990,
+    "Stock": 7,
+    "Description": "Обеденный стол с округлёнными краями.",
+    "Material": "Массив дуба",
+    "Size": "140 × 80 × 75 см",
+    "Color": "Орех",
+    "Image": "images/table.svg"
+  },
+  {
+    "Name": "Стул Лист",
+    "Category": "Столовая",
+    "Price": 8990,
+    "Stock": 16,
+    "Description": "Лёгкий стул с эргономичной спинкой.",
+    "Material": "Дерево, ткань",
+    "Size": "45 × 50 × 84 см",
+    "Color": "Сливочный",
+    "Image": "images/dining.svg"
+  },
+  {
+    "Name": "Стеллаж Терра",
+    "Category": "Кабинет",
+    "Price": 23990,
+    "Stock": 4,
+    "Description": "Открытые полки для книг и декора.",
+    "Material": "ЛДСП, металл",
+    "Size": "80 × 35 × 180 см",
+    "Color": "Тёмный дуб",
+    "Image": "images/shelf.svg"
+  },
+  {
+    "Name": "Стол Вега",
+    "Category": "Кабинет",
+    "Price": 28990,
+    "Stock": 9,
+    "Description": "Рабочий стол с просторной столешницей.",
+    "Material": "Шпон, металл",
+    "Size": "120 × 65 × 75 см",
+    "Color": "Светлый дуб",
+    "Image": "images/desk.svg"
+  }
+]
