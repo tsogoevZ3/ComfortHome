@@ -1,3 +1,4 @@
+name: comforthome
 services:
   db:
     image: postgres:16-alpine
@@ -19,7 +20,7 @@ services:
       - "8085:8080"
     environment:
       ASPNETCORE_HTTP_PORTS: 8080
-      ConnectionStrings__Store: Host=db;Database=comforthome;Username=comfort;Password=${DB_PASSWORD}
+      ConnectionStrings__Store: Host=db;Database=comforthome;Username=comfort;Password=${DB_PASSWORD:?Set DB_PASSWORD in .env}
     depends_on:
       db:
         condition: service_healthy
