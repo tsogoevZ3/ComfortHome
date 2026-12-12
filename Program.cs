@@ -6,8 +6,10 @@ using FluentValidation;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
-builder.Services.AddDbContextFactory<StoreContext>(o => o.UseNpgsql(
-    builder.Configuration.GetConnectionString("Store") ?? throw new InvalidOperationException("ConnectionStrings:Store is required.")));
+var dbDirectory = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
+Directory.CreateDirectory(dbDirectory);
+builder.Services.AddDbContextFactory<StoreContext>(o => o.UseSqlite(
+    builder.Configuration.GetConnectionString("Store") ??  $"Data Source={Path.Combine(dbDirectory, "comforthome.db")};Foreign Keys=True"));
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<StoreService>();
@@ -19,7 +21,7 @@ app.UseAntiforgery();
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<StoreContext>();
-    await db.Database.MigrateAsync();
+    await db.Database.EnsureCreatedAsync();
     await SeedData.InitializeAsync(db);
 }
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();

@@ -1,28 +1,14 @@
-name: comforthome
+name: comforthome-sqlite
 services:
-  db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_DB: comforthome
-      POSTGRES_USER: comfort
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Create .env first}
-    volumes:
-      - comfort_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U comfort -d comforthome"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
   web:
     build: .
-    image: comforthome:local
+    image: comforthome-sqlite:local
     ports:
       - "8085:8080"
     environment:
       ASPNETCORE_HTTP_PORTS: 8080
-      ConnectionStrings__Store: Host=db;Database=comforthome;Username=comfort;Password=${DB_PASSWORD:?Set DB_PASSWORD in .env}
-    depends_on:
-      db:
-        condition: service_healthy
+      ConnectionStrings__Store: "Data Source=/app/App_Data/comforthome.db;Foreign Keys=True"
+    volumes:
+      - sqlite_data:/app/App_Data
 volumes:
-  comfort_data:
+  sqlite_data:
